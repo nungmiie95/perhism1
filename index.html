@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>แนวข้อสอบประวัติศาสตร์ ม.1 กลางภาคเรียนที่ 2</title>
+    <style>
+        /* --- CSS: การตกแต่งและจัดรูปแบบ --- */
+        :root {
+            --primary-color: #4A90E2;
+            --secondary-color: #F5F7FA;
+            --accent-color: #FF6B6B;
+            --success-color: #2ECC71;
+            --error-color: #E74C3C;
+            --text-color: #333;
+            --font-family: 'Sarabun', 'Prompt', sans-serif;
+        }
+
+        @import url('https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;600&family=Sarabun:wght@300;400;600&display=swap');
+
+        body {
+            font-family: var(--font-family);
+            background-color: var(--secondary-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+            line-height: 1.6;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+            user-select: none; 
+            -webkit-user-select: none;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 900px;
+            background: white;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header */
+        header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            border-bottom-left-radius: 20px;
+            border-bottom-right-radius: 20px;
+            z-index: 10;
+        }
+
+        h1 { margin: 0; font-size: 1.5rem; font-weight: 600; }
+        h2 { margin: 5px 0 0; font-size: 1rem; font-weight: 300; opacity: 0.9; }
+
+        /* Content Area */
+        main {
+            flex: 1;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 20px;
+            font-size: 0.9rem;
+            color: #777;
+            border-top: 1px solid #eee;
+            background-color: #fcfcfc;
+            border-bottom-left-radius: 20px;
+            border-bottom-right-radius: 20px;
+        }
+
+        /* Screens */
+        .screen { display: none; animation: fadeIn 0.5s ease; }
+        .screen.active { display: block; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Start Screen */
+        .start-screen { text-align: center; padding: 40px 20px; }
+        .school-logo { font-size: 4rem; margin-bottom: 20px; }
+        .btn-start {
+            background-color: var(--success-color);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: transform 0.2s;
+            margin-top: 20px;
+            width: 100%;
+            max-width: 300px;
+        }
+        .btn-start:active { transform: scale(0.95); }
+
+        /* Quiz Styling (Part 1: Choice) */
+        .question-card {
+            background: #fff;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid #eee;
+        }
+        .question-text { font-size: 1.2rem; font-weight: 600; margin-bottom: 20px; }
+        
+        .options-grid { display: grid; gap: 15px; }
+        
+        .option-btn {
+            background: white;
+            border: 2px solid #ddd;
+            padding: 15px;
+            border-radius: 12px;
+            text-align: left;
+            font-size: 1rem;
+            font-family: var(--font-family);
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+        }
+        .option-btn:hover { border-color: var(--primary-color); background-color: #f0f7ff; }
+        .option-btn.selected { border-color: var(--primary-color); background-color: #e3effd; }
+        .option-btn.correct { background-color: #d4edda; border-color: #28a745; color: #155724; }
+        .option-btn.wrong { background-color: #f8d7da; border-color: #dc3545; color: #721c24; }
+        
+        .feedback-msg {
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 8px;
+            font-weight: bold;
+            text-align: center;
+            display: none;
+        }
+        .feedback-msg.show { display: block; }
+
+        /* --- Matching Styles (Part 2) --- */
+        .matching-area {
+            position: relative;
+            display: flex;
+            justify-content: space-between;
+            gap: 20px;
+            margin-bottom: 20px;
+            overflow-x: visible; 
+        }
+
+        .column {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            z-index: 2;
+        }
+        
+        .column-left { width: 60%; }
+        .column-right { width: 35%; }
+
+        .match-box {
+            background: white;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            padding: 10px;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            position: relative;
+            transition: all 0.2s;
+            font-size: 0.9rem;
+        }
+
+        .match-box:hover { border-color: var(--primary-color); }
+        .match-box.selected { 
+            border-color: var(--primary-color); 
+            background-color: #e3effd; 
+            box-shadow: 0 0 5px var(--primary-color);
+        }
+        
+        /* Styles for Correct/Wrong states */
+        .match-box.matched-correct {
+            border-color: var(--success-color);
+            background-color: #f0fff4;
+            pointer-events: none; /* Lock */
+            opacity: 0.8;
+        }
+        .match-box.matched-wrong {
+            border-color: var(--error-color);
+            background-color: #fce8e6;
+            transition: background-color 0.5s;
+        }
+
+        .match-box.disabled {
+            pointer-events: none;
+            opacity: 0.6;
+            background-color: #eee;
+            border-color: #ccc;
+        }
+
+        /* Dots */
+        .dot {
+            width: 12px;
+            height: 12px;
+            background-color: #ccc;
+            border-radius: 50%;
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+        .match-box.selected .dot { background-color: var(--primary-color); }
+        .match-box.matched-correct .dot { background-color: var(--success-color); }
+        .match-box.matched-wrong .dot { background-color: var(--error-color); }
+
+        .column-left .match-box { padding-right: 20px; }
+        .column-left .dot { right: -6px; }
+
+        .column-right .match-box { padding-left: 20px; justify-content: center; text-align: center;}
+        .column-right .dot { left: -6px; }
+
+        /* SVG Lines */
+        #connections {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .connection-line {
+            stroke-width: 3;
+            stroke-linecap: round;
+            fill: none;
+            transition: stroke 0.3s;
+        }
+        .line-correct { stroke: var(--success-color); }
+        .line-wrong { stroke: var(--error-color); stroke-dasharray: 5,5; }
+
+        /* Buttons */
+        .nav-btns { display: flex; justify-content: space-between; margin-top: 20px; }
+        .btn { padding: 12px 25px; border: none; border-radius: 8px; font-size: 1rem; cursor: pointer; font-family: var(--font-family); }
+        .btn-next { background-color: var(--primary-color); color: white; margin-left: auto; }
+        .btn-submit { background-color: var(--success-color); color: white; width: 100%; margin-top: 20px; padding: 15px; font-size: 1.2rem;}
+
+        /* Progress Bar */
+        .progress-container {
+            background: #e0e0e0;
+            height: 10px;
+            width: 100%;
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 100;
+        }
+        .progress-bar { height: 100%; background: var(--success-color); width: 0%; transition: width 0.3s ease; }
+
+        /* Result */
+        .result-card { text-align: center; padding: 40px 20px; background: white; border-radius: 20px; }
+        .score-display { font-size: 4rem; font-weight: bold; color: var(--primary-color); margin: 20px 0; }
+        .cheer-text { font-size: 1.2rem; margin-bottom: 30px; color: #666; }
+        .hidden { display: none !important; }
+
+        @media (min-width: 600px) {
+            .container { margin: 20px auto; border-radius: 20px; min-height: auto; height: auto;}
+            .options-grid { grid-template-columns: 1fr 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="progress-container"><div class="progress-bar" id="progressBar"></div></div>
+
+    <div class="container">
+        <header>
+            <h1>วิชาประวัติศาสตร์ (ส21104)</h1>
+            <h2>แนวข้อสอบกลางภาค ภาคเรียนที่ 2 ชั้นมัธยมศึกษาปีที่ 1</h2>
+        </header>
+
+        <main>
+            <!-- 1. Start Screen -->
+            <div id="startScreen" class="screen active start-screen">
+                <div class="school-logo">📚</div>
+                <h3>ยินดีต้อนรับนักเรียนทุกคน</h3>
+                <p>แบบฝึกหัดทบทวนความรู้ก่อนสอบ</p>
+                <div style="text-align: left; background: #f0f7ff; padding: 15px; border-radius: 10px; margin: 20px 0;">
+                    <strong>คำชี้แจง:</strong>
+                    <ul style="margin: 5px 0 0 20px; padding: 0;">
+                        <li>ตอนที่ 1: ปรนัย 20 ข้อ</li>
+                        <li>ตอนที่ 2: จับคู่ 10 ข้อ <strong>(แบบเฉลยทันที)</strong></li>
+                    </ul>
+                </div>
+                <button class="btn-start" onclick="startQuiz()">เริ่มทำแบบทดสอบ</button>
+            </div>
+
+            <!-- 2. Part 1: Choice -->
+            <div id="part1Screen" class="screen">
+                <div style="margin-bottom: 10px; color: var(--primary-color); font-weight: bold;">ตอนที่ 1: เลือกคำตอบที่ถูกต้องที่สุด</div>
+                <div class="question-card">
+                    <div id="p1QuestionText" class="question-text"></div>
+                    <div id="p1Options" class="options-grid"></div>
+                    <div id="p1Feedback" class="feedback-msg"></div>
+                </div>
+                <div class="nav-btns">
+                    <button id="p1NextBtn" class="btn btn-next hidden" onclick="nextQuestionPart1()">ข้อถัดไป ➜</button>
+                </div>
+            </div>
+
+            <!-- 3. Part 2: Matching (Interactive Line Draw with Instant Feedback) -->
+            <div id="part2Screen" class="screen">
+                <div style="margin-bottom: 15px; border-bottom: 2px solid #eee; padding-bottom: 10px;">
+                    <strong style="color: var(--primary-color); font-size: 1.2rem;">ตอนที่ 2: จับคู่สัมพันธ์</strong>
+                    <p style="font-size: 0.9rem; margin: 5px 0;">
+                        👆 <strong>วิธีเล่น:</strong> แตะคำถามฝั่งซ้าย แล้วแตะคำตอบฝั่งขวา<br>
+                        <span style="color:var(--error-color)">*ถ้าผิด เส้นจะขึ้นสีแดงและเฉลยให้ทันที</span>
+                    </p>
+                </div>
+                
+                <div class="matching-area" id="matchingArea">
+                    <svg id="connections"></svg>
+                    
+                    <div class="column column-left" id="colQuestions">
+                        <!-- Questions will be injected here -->
+                    </div>
+                    
+                    <div class="column column-right" id="colAnswers">
+                        <!-- Answers will be injected here -->
+                    </div>
+                </div>
+
+                <div style="text-align: center; margin-top: 10px;">
+                    <button class="btn" style="background: #eee; font-size: 0.9rem;" onclick="resetLines()">↺ เริ่มใหม่ (ล้างกระดาน)</button>
+                </div>
+
+                <!-- ปรับปุ่มให้จบการทำงานที่นี่เลย -->
+                <button class="btn btn-submit" style="width: 100%; margin-top: 20px;" onclick="finishQuiz()">ส่งคำตอบ / ดูคะแนน 🏁</button>
+            </div>
+
+            <!-- 5. Result Screen -->
+            <div id="resultScreen" class="screen">
+                <div class="result-card">
+                    <h2>ทำแบบทดสอบเสร็จสิ้น!</h2>
+                    <p>คะแนนรวมทั้งหมด</p>
+                    <div class="score-display">
+                        <span id="finalScore">0</span> / <span id="totalScore">30</span>
+                    </div>
+                    <p class="cheer-text" id="cheerText">เก่งมากครับ! ขอให้มีความสุขกับการเรียนรู้</p>
+                    <button class="btn" style="background: #eee; color: #333;" onclick="location.reload()">ทำอีกครั้ง</button>
+                </div>
+            </div>
+        </main>
+
+        <footer>
+            พัฒนา โดย ครูนทีธร เหล่าโสด<br>
+            ครู โรงเรียนบ้านนาดินดำ
+        </footer>
+    </div>
+
+    <script>
+        // --- DATA ---
+        const questionsPart1 = [
+            { q: "1. ภูมิภาคเอเชียตะวันออกเฉียงใต้ ตั้งอยู่ระหว่างสองประเทศยักษ์ใหญ่คือประเทศอะไร?", options: ["จีน กับ ญี่ปุ่น", "อินเดีย กับ จีน", "อังกฤษ กับ ฝรั่งเศส", "อเมริกา กับ รัสเซีย"], correct: 1 },
+            { q: "2. ลักษณะภูมิประเทศของเอเชียตะวันออกเฉียงใต้ แบ่งออกเป็น 2 ส่วนใหญ่ๆ คืออะไรบ้าง?", options: ["ส่วนที่เป็นภูเขา และ ส่วนที่เป็นทะเลทราย", "ส่วนที่เป็นพื้นดินใหญ่ (ภาคพื้นทวีป) และ ส่วนที่เป็นเกาะ", "ส่วนที่เป็นน้ำแข็ง และ ส่วนที่เป็นป่าดิบชื้น", "ส่วนที่เป็นเมือง และ ส่วนที่เป็นชนบท"], correct: 1 },
+            { q: "3. ประเทศใดต่อไปนี้ 'ไม่มี' ทางออกสู่ทะเล?", options: ["ไทย", "ลาว", "พม่า (เมียนมา)", "เวียดนาม"], correct: 1 },
+            { q: "4. แม่น้ำสายสำคัญที่ไหลผ่านหลายประเทศและเปรียบเสมือน 'สายเลือดใหญ่' ของภูมิภาคนี้ คือแม่น้ำอะไร?", options: ["แม่น้ำไนล์", "แม่น้ำโขง", "แม่น้ำอะเมซอน", "แม่น้ำฮวงโห"], correct: 1 },
+            { q: "5. ภูมิอากาศส่วนใหญ่ของเอเชียตะวันออกเฉียงใต้ เป็นแบบใด?", options: ["ร้อนชื้น มีฝนตกชุก", "หนาวเย็น มีหิมะตก", "แห้งแล้ง แบบทะเลทราย", "อบอุ่น แบบยุโรป"], correct: 0 },
+            { q: "6. 'ดินแดนแห่งหมู่เกาะและภูเขาไฟ' น่าจะหมายถึงประเทศใดมากที่สุด?", options: ["ลาว", "กัมพูชา", "อินโดนีเซีย", "ไทย"], correct: 2 },
+            { q: "7. ลมมรสุมมีประโยชน์ต่อคนในสมัยโบราณอย่างไรมากที่สุด?", options: ["ช่วยให้เล่นว่าวได้สนุก", "ช่วยพัดพาเรือสินค้าให้เดินทางค้าขายได้สะดวก", "ช่วยเป่าให้เสื้อผ้าแห้งเร็ว", "ช่วยไล่ยุงและแมลง"], correct: 1 },
+            { q: "8. พืชเศรษฐกิจที่สำคัญที่สุดที่ปลูกกันมากในภูมิภาคนี้ตั้งแต่อดีตจนถึงปัจจุบัน คืออะไร?", options: ["ข้าวเจ้า", "องุ่น", "แอปเปิล", "ข้าวสาลี"], correct: 0 },
+            { q: "9. ประเทศใดที่มีรูปร่างลักษณะคล้าย 'ด้ามขวาน'?", options: ["เวียดนาม", "ฟิลิปปินส์", "ไทย", "กัมพูชา"], correct: 2 },
+            { q: "10. ทำไมภูมิภาคของเราจึงอุดมสมบูรณ์ ปลูกพืชได้ดี?", options: ["เพราะมีเทคโนโลยีทันสมัยที่สุด", "เพราะมีดินดีและมีน้ำเพียงพอจากฝนและแม่น้ำ", "เพราะใช้ปุ๋ยเคมีเยอะ", "เพราะไม่มีแมลงศัตรูพืชเลย"], correct: 1 },
+            { q: "11. ศาสนาใดที่มีคนนับถือมากที่สุดในประเทศอินโดนีเซียและมาเลเซีย?", options: ["ศาสนาพุทธ", "ศาสนาคริสต์", "ศาสนาอิสลาม", "ศาสนาฮินดู"], correct: 2 },
+            { q: "12. วัฒนธรรมของประเทศเวียดนาม ได้รับอิทธิพลมาจากประเทศใดมากที่สุด?", options: ["อินเดีย", "จีน", "อังกฤษ", "อาหรับ"], correct: 1 },
+            { q: "13. 'เครื่องเทศ' ของภูมิภาคเรา มีความสำคัญอย่างไรในอดีต?", options: ["เป็นของเล่นเด็ก", "เป็นยารักษาโรคและใช้ปรุงอาหาร", "เป็นอาหารสัตว์", "ใช้สร้างบ้านเรือน"], correct: 1 },
+            { q: "14. อาชีพหลักของประชากรส่วนใหญ่ในเอเชียตะวันออกเฉียงใต้ตั้งแต่อดีต คืออาชีพอะไร?", options: ["เกษตรกรรม (ทำนา ทำสวน)", "อุตสาหกรรม (โรงงาน)", "นักโปรแกรมเมอร์", "พนักงานบริษัท"], correct: 0 },
+            { q: "15. แหล่งมรดกโลก 'นครวัด-นครธม' ที่ยิ่งใหญ่ ตั้งอยู่ในประเทศใด?", options: ["ไทย", "พม่า", "กัมพูชา", "ลาว"], correct: 2 },
+            { q: "16. ทำไมคนในภูมิภาคนี้ถึงสร้างบ้านแบบ 'มีใต้ถุนสูง'?", options: ["เพื่อความสวยงามทันสมัย", "เพื่อป้องกันน้ำท่วมและสัตว์ร้าย", "เพื่อให้จอดรถยนต์ได้สะดวก", "เพื่อประหยัดไม้ในการสร้าง"], correct: 1 },
+            { q: "17. ประเทศใดในภูมิภาคนี้ ที่ 'ไม่เคย' ตกเป็นเมืองขึ้นของชาติตะวันตกเลย?", options: ["พม่า", "มาเลเซีย", "ไทย", "เวียดนาม"], correct: 2 },
+            { q: "18. สิงคโปร์ เป็นประเทศเล็กๆ แต่เจริญรุ่งเรืองมาก เพราะมีความสำคัญในด้านใด?", options: ["เป็นแหล่งปลูกข้าวที่ใหญ่ที่สุด", "เป็นเมืองท่าศูนย์กลางการค้าขายทางเรือ", "มีภูเขาไฟที่สวยงาม", "มีพื้นที่ป่าไม้มากที่สุด"], correct: 1 },
+            { q: "19. ในอดีต พ่อค้าจากอินเดียและจีน เดินทางเข้ามาในภูมิภาคนี้เพื่ออะไรเป็นหลัก?", options: ["เพื่อมาท่องเที่ยวพักผ่อน", "เพื่อมาค้าขายแลกเปลี่ยนสินค้า", "เพื่อมาเล่นกีฬา", "เพื่อมาหาของป่าไปสะสม"], correct: 1 },
+            { q: "20. การอยู่ร่วมกันของคนหลากหลายเชื้อชาติและศาสนาในภูมิภาคเรา แสดงถึงสิ่งใด?", options: ["ความขัดแย้งที่รุนแรง", "ความหลากหลายทางวัฒนธรรมที่อยู่ร่วมกันได้", "ความยากจนของประชากร", "การปิดประเทศ"], correct: 1 }
+        ];
+
+        const questionsPart2 = [
+            { id: "q1", text: "1. ประเทศที่มีเกาะเยอะที่สุด และมีภูเขาไฟมาก", matchId: "C" },
+            { id: "q2", text: "2. แหล่งอารยธรรม 'นครวัด' อยู่ที่นี่", matchId: "D" },
+            { id: "q3", text: "3. ประเทศเดียวที่ไม่มีทางออกสู่ทะเล (Landlocked)", matchId: "A" },
+            { id: "q4", text: "4. เคยเป็นเมืองขึ้นของฝรั่งเศส และรับวัฒนธรรมจีน (ชุดอ่าวญ๋าย)", matchId: "B" },
+            { id: "q5", text: "5. ประเทศที่มีความเจริญ เป็นเกาะเล็กๆ ปลายแหลมมลายู", matchId: "F" },
+            { id: "q6", text: "6. มีเจดีย์ชเวดากอง สีทองอร่ามสวยงาม", matchId: "E" },
+            { id: "q7", text: "7. ศาสนาที่สอนให้ทำความดี ละเว้นความชั่ว (คนไทยนับถือมาก)", matchId: "H" },
+            { id: "q8", text: "8. สินค้าสำคัญในอดีต มีกลิ่นหอม ใช้ปรุงอาหาร", matchId: "G" },
+            { id: "q9", text: "9. การปกครองที่กษัตริย์มีอำนาจสูงสุดในสมัยโบราณ", matchId: "I" },
+            { id: "q10", text: "10. ชาติตะวันตกที่เข้ามาปกครองฟิลิปปินส์ยาวนาน และเผยแผ่ศาสนาคริสต์", matchId: "J" }
+        ];
+
+        const matchingChoices = [
+            { id: "A", text: "ลาว" },
+            { id: "B", text: "เวียดนาม" },
+            { id: "C", text: "อินโดนีเซีย" },
+            { id: "D", text: "กัมพูชา" },
+            { id: "E", text: "เมียนมา (พม่า)" },
+            { id: "F", text: "สิงคโปร์" },
+            { id: "G", text: "เครื่องเทศ" },
+            { id: "H", text: "พระพุทธศาสนา" },
+            { id: "I", text: "สมบูรณาญาสิทธิราชย์" },
+            { id: "J", text: "สเปน" }
+        ];
+
+        // State Variables
+        let currentP1Index = 0;
+        let score = 0;
+        let selectedLeft = null;
+        let linesToDraw = []; // { from: elId, to: elId, type: 'correct'|'wrong' }
+        let completedQuestions = []; // Array of qIds that are done
+
+        function startQuiz() {
+            document.getElementById('startScreen').classList.remove('active');
+            document.getElementById('part1Screen').classList.add('active');
+            loadQuestionPart1();
+            updateProgress();
+        }
+
+        // --- PART 1 LOGIC ---
+        function loadQuestionPart1() {
+            const data = questionsPart1[currentP1Index];
+            document.getElementById('p1QuestionText').innerText = data.q;
+            const optionsContainer = document.getElementById('p1Options');
+            optionsContainer.innerHTML = '';
+
+            data.options.forEach((opt, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.innerText = opt;
+                btn.onclick = () => checkAnswerPart1(index, btn);
+                optionsContainer.appendChild(btn);
+            });
+
+            document.getElementById('p1Feedback').className = 'feedback-msg';
+            document.getElementById('p1Feedback').innerText = '';
+            document.getElementById('p1NextBtn').classList.add('hidden');
+        }
+
+        function checkAnswerPart1(selectedIndex, btnElement) {
+            const allBtns = document.querySelectorAll('.option-btn');
+            allBtns.forEach(b => b.disabled = true);
+            const correctIndex = questionsPart1[currentP1Index].correct;
+            const feedback = document.getElementById('p1Feedback');
+
+            if (selectedIndex === correctIndex) {
+                btnElement.classList.add('correct');
+                feedback.innerText = "ถูกต้องครับ! เก่งมาก 🎉";
+                feedback.style.backgroundColor = "#d4edda";
+                feedback.style.color = "#155724";
+                score++;
+            } else {
+                btnElement.classList.add('wrong');
+                allBtns[correctIndex].classList.add('correct');
+                feedback.innerText = "ยังไม่ถูกครับ ข้อที่ถูกคือ: " + questionsPart1[currentP1Index].options[correctIndex];
+                feedback.style.backgroundColor = "#f8d7da";
+                feedback.style.color = "#721c24";
+            }
+            feedback.classList.add('show');
+            document.getElementById('p1NextBtn').classList.remove('hidden');
+        }
+
+        function nextQuestionPart1() {
+            currentP1Index++;
+            updateProgress();
+            if (currentP1Index < questionsPart1.length) {
+                loadQuestionPart1();
+            } else {
+                document.getElementById('part1Screen').classList.remove('active');
+                document.getElementById('part2Screen').classList.add('active');
+                renderPart2();
+            }
+        }
+
+        // --- PART 2 LOGIC (MATCHING) ---
+        function renderPart2() {
+            const colQ = document.getElementById('colQuestions');
+            const colA = document.getElementById('colAnswers');
+            colQ.innerHTML = '';
+            colA.innerHTML = '';
+
+            // Render Questions (Left)
+            questionsPart2.forEach(q => {
+                const box = document.createElement('div');
+                box.className = 'match-box';
+                box.id = q.id;
+                box.dataset.type = 'question';
+                box.innerHTML = `<span>${q.text}</span><div class="dot"></div>`;
+                box.onclick = () => handleMatchClick(box);
+                colQ.appendChild(box);
+            });
+
+            // Shuffle & Render Answers (Right)
+            const shuffledChoices = [...matchingChoices].sort(() => Math.random() - 0.5);
+            shuffledChoices.forEach(c => {
+                const box = document.createElement('div');
+                box.className = 'match-box';
+                box.id = c.id;
+                box.dataset.type = 'answer';
+                box.innerHTML = `<div class="dot"></div><span>${c.text}</span>`;
+                box.onclick = () => handleMatchClick(box);
+                colA.appendChild(box);
+            });
+            
+            // Re-draw lines on resize
+            window.addEventListener('resize', drawAllLines);
+            updateProgress();
+        }
+
+        function handleMatchClick(box) {
+            // Ignore if box is disabled
+            if (box.classList.contains('disabled') || box.classList.contains('matched-correct')) return;
+
+            // Handle selection
+            if (box.dataset.type === 'question') {
+                if (completedQuestions.includes(box.id)) return; // Already answered
+
+                if (selectedLeft) document.getElementById(selectedLeft).classList.remove('selected');
+                selectedLeft = box.id;
+                box.classList.add('selected');
+
+            } else if (box.dataset.type === 'answer') {
+                if (!selectedLeft) return; // Need to select left first
+
+                const qId = selectedLeft;
+                const aId = box.id;
+                const questionData = questionsPart2.find(q => q.id === qId);
+
+                // --- CHECK ANSWER ---
+                if (questionData.matchId === aId) {
+                    // CORRECT
+                    handleCorrectMatch(qId, aId);
+                } else {
+                    // WRONG
+                    handleIncorrectMatch(qId, aId, questionData.matchId);
+                }
+
+                // Reset selection
+                document.getElementById(selectedLeft).classList.remove('selected');
+                selectedLeft = null;
+                drawAllLines();
+            }
+        }
+
+        function handleCorrectMatch(qId, aId) {
+            score++;
+            completedQuestions.push(qId);
+            
+            // Register line
+            linesToDraw.push({ from: qId, to: aId, type: 'correct' });
+
+            // Visuals
+            const qEl = document.getElementById(qId);
+            const aEl = document.getElementById(aId);
+            
+            qEl.classList.add('matched-correct');
+            aEl.classList.add('matched-correct');
+        }
+
+        function handleIncorrectMatch(qId, wrongAId, correctAId) {
+            completedQuestions.push(qId);
+
+            // 1. Line to WRONG answer (RED)
+            linesToDraw.push({ from: qId, to: wrongAId, type: 'wrong' });
+            const wrongEl = document.getElementById(wrongAId);
+            wrongEl.classList.add('matched-wrong');
+            
+            // Remove Red Style after a delay (optional, keeping it visualizes mistakes)
+            
+            // 2. Line to CORRECT answer (GREEN) - The "Cheat" / "Tutor" Mode
+            linesToDraw.push({ from: qId, to: correctAId, type: 'correct' });
+            
+            const qEl = document.getElementById(qId);
+            const correctEl = document.getElementById(correctAId);
+            
+            qEl.classList.add('matched-correct'); // Mark question as done/resolved
+            correctEl.classList.add('matched-correct'); // Reveal and lock correct answer
+        }
+
+        function drawAllLines() {
+            const svg = document.getElementById('connections');
+            svg.innerHTML = ''; // Clear
+            
+            linesToDraw.forEach(line => {
+                const fromEl = document.getElementById(line.from);
+                const toEl = document.getElementById(line.to);
+                
+                if (fromEl && toEl) {
+                    drawLine(fromEl, toEl, line.type, svg);
+                }
+            });
+        }
+
+        function drawLine(startEl, endEl, type, svg) {
+            const containerRect = document.getElementById('matchingArea').getBoundingClientRect();
+            const startRect = startEl.querySelector('.dot').getBoundingClientRect();
+            const endRect = endEl.querySelector('.dot').getBoundingClientRect();
+
+            // Calculate coordinates relative to container
+            const x1 = startRect.left + (startRect.width / 2) - containerRect.left;
+            const y1 = startRect.top + (startRect.height / 2) - containerRect.top;
+            const x2 = endRect.left + (endRect.width / 2) - containerRect.left;
+            const y2 = endRect.top + (endRect.height / 2) - containerRect.top;
+
+            const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+            line.setAttribute('x1', x1);
+            line.setAttribute('y1', y1);
+            line.setAttribute('x2', x2);
+            line.setAttribute('y2', y2);
+            line.classList.add('connection-line');
+            
+            if (type === 'correct') line.classList.add('line-correct');
+            if (type === 'wrong') line.classList.add('line-wrong');
+
+            svg.appendChild(line);
+        }
+
+        function resetLines() {
+            linesToDraw = [];
+            completedQuestions = [];
+            selectedLeft = null;
+            document.querySelectorAll('.match-box').forEach(b => {
+                b.classList.remove('selected', 'matched-correct', 'matched-wrong', 'disabled');
+            });
+            document.getElementById('connections').innerHTML = '';
+        }
+
+        // --- END ---
+
+        function finishQuiz() {
+            // ซ่อนหน้า active ทั้งหมดก่อนแสดงหน้าผลลัพธ์
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById('resultScreen').classList.add('active');
+            document.getElementById('progressBar').style.width = '100%';
+
+            document.getElementById('finalScore').innerText = score;
+            const cheer = document.getElementById('cheerText');
+            if (score > 25) cheer.innerText = "สุดยอดมาก! คะแนนระดับเทพเลยครับ! 🌟";
+            else if (score > 15) cheer.innerText = "ทำได้ดีมากครับ! พยายามต่อไปนะ 👍";
+            else cheer.innerText = "ไม่เป็นไรครับ ลองทบทวนแล้วทำใหม่ได้เสมอนะ ✌️";
+        }
+
+        function updateProgress() {
+            // นับแค่ Part 1 + 1 หน้าของ Part 2 (ไม่รวม Part 3 แล้ว)
+            const totalSteps = questionsPart1.length + 1;
+            let currentStep = currentP1Index;
+            
+            // ถ้าอยู่ที่หน้า Part 2 ให้ถือว่าเป็นขั้นตอนสุดท้ายของการทำข้อสอบในแอป
+            if(document.getElementById('part2Screen').classList.contains('active')) currentStep = 20;
+
+            const percent = (currentStep / totalSteps) * 100;
+            document.getElementById('progressBar').style.width = percent + '%';
+        }
+    </script>
+</body>
+</html>
